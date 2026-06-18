@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校園尋物啟事平臺</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --clr-primary: #1B8A7A;
+  --clr-primary-light: #E0F5F1;
+  --clr-lost: #E8573A;
+  --clr-lost-bg: #FFF0EC;
+  --clr-lost-light: #FDDDD6;
+  --clr-found: #2E7DC9;
+  --clr-found-bg: #EBF3FC;
+  --clr-found-light: #D0E4F7;
+  --clr-confirm: #E6A817;
+  --clr-confirm-bg: #FFF8E1;
+  --clr-done: #6B7B8D;
+  --clr-done-bg: #F0F2F4;
+  --clr-bg: #F4F6F9;
+  --clr-surface: #FFFFFF;
+  --clr-text: #1C2A3A;
+  --clr-text-secondary: #5A6978;
+  --clr-border: #DDE3EA;
+  --clr-danger: #D94052;
+  --clr-warn-tag: #F59E0B;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --transition: 0.2s ease;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  background: var(--clr-surface);
+  border-bottom: 1px solid var(--clr-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.navbar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--clr-primary);
+  letter-spacing: -0.3px;
+}
+.navbar-brand span.icon { font-size: 22px; }
+.navbar-tabs {
+  display: flex;
+  gap: 4px;
+}
+.navbar-tabs button {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  font-family: inherit;
+}
+.navbar-tabs button:hover { background: var(--clr-bg); }
+.navbar-tabs button.active {
+  background: var(--clr-primary-light);
+  color: var(--clr-primary);
+  font-weight: 600;
+}
+
+/* ===== AUTH AREA ===== */
+.auth-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.auth-area .btn-auth {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  background: var(--clr-surface);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.auth-area .btn-auth:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+.auth-area .btn-auth.primary {
+  background: var(--clr-primary);
+  color: white;
+  border-color: var(--clr-primary);
+}
+.auth-area .btn-auth.primary:hover { background: #167A6C; }
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: var(--clr-primary-light);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clr-primary);
+}
+.user-badge .avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.btn-logout {
+  background: none;
+  border: none;
+  color: var(--clr-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  transition: var(--transition);
+}
+.btn-logout:hover { color: var(--clr-danger); background: #FEE2E2; }
+
+/* ===== AUTH MODAL ===== */
+.auth-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.auth-modal-overlay.active { display: flex; }
+.auth-modal {
+  background: var(--clr-surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.auth-modal-header {
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.auth-modal-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.auth-modal-body { padding: 20px 24px 24px; }
+.auth-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+}
+.auth-tabs button {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  background: var(--clr-bg);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.auth-tabs button.active {
+  background: var(--clr-primary);
+  color: white;
+}
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+.auth-form .form-group {
+  margin-bottom: 14px;
+}
+.auth-form .form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-bottom: 6px;
+}
+.auth-form .form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  color: var(--clr-text);
+  transition: var(--transition);
+}
+.auth-form .form-group input:focus {
+  outline: none;
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px var(--clr-primary-light);
+}
+.auth-form .form-hint {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+  margin-top: 4px;
+}
+.auth-form .form-error {
+  font-size: 12px;
+  color: var(--clr-danger);
+  margin-top: 4px;
+  display: none;
+}
+.auth-form .form-error.show { display: block; }
+.registered-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.registered-user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 14px;
+}
+.registered-user-item:hover {
+  border-color: var(--clr-primary);
+  background: var(--clr-primary-light);
+}
+.registered-user-item .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.registered-user-item .user-info {
+  flex: 1;
+}
+.registered-user-item .user-info .name { font-weight: 600; }
+.registered-user-item .user-info .posts {
+  font-size: 11px;
+  color: var(--clr-text-secondary);
+}
+
+/* ===== LOGIN PROMPT BANNER ===== */
+.login-prompt {
+  text-align: center;
+  padding: 60px 20px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.login-prompt .icon { font-size: 48px; margin-bottom: 16px; }
+.login-prompt h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.login-prompt p {
+  font-size: 14px;
+  color: var(--clr-text-secondary);
+  margin-bottom: 20px;
+}
+.login-prompt .btn { display: inline-flex; }
+
+/* ===== MAIN CONTAINER ===== */
+.main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.filter-group {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.filter-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--clr-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 4px;
+  align-self: center;
+}
+.filter-chip {
+  padding: 5px 12px;
+  font-size: 13px;
+  border: 1px solid var(--clr-border);
+  border-radius: 20px;
+  background: var(--clr-surface);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+}
+.filter-chip:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+.filter-chip.active {
+  background: var(--clr-primary);
+  color: white;
+  border-color: var(--clr-primary);
+}
+.filter-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--clr-border);
+  margin: 0 4px;
+}
+
+/* ===== STATS ROW ===== */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  flex: 1;
+  background: var(--clr-surface);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border: 1px solid var(--clr-border);
+}
+.stat-card .num {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-card .label {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+  margin-top: 2px;
+}
+.stat-card.lost .num { color: var(--clr-lost); }
+.stat-card.found .num { color: var(--clr-found); }
+.stat-card.done .num { color: var(--clr-primary); }
+
+/* ===== ITEM CARDS GRID ===== */
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.item-card {
+  background: var(--clr-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--clr-border);
+  padding: 18px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.item-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--clr-primary);
+  transform: translateY(-1px);
+}
+.item-card.resolved {
+  background: var(--clr-done-bg);
+  opacity: 0.7;
+}
+.item-card.resolved:hover { opacity: 0.9; }
+.item-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.item-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.item-type-badge.lost {
+  background: var(--clr-lost-bg);
+  color: var(--clr-lost);
+}
+.item-type-badge.found {
+  background: var(--clr-found-bg);
+  color: var(--clr-found);
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status-badge.searching {
+  background: var(--clr-lost-light);
+  color: var(--clr-lost);
+}
+.status-badge.confirming {
+  background: var(--clr-confirm-bg);
+  color: var(--clr-confirm);
+}
+.status-badge.resolved {
+  background: var(--clr-done-bg);
+  color: var(--clr-done);
+}
+.item-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--clr-text);
+}
+.item-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--clr-text-secondary);
+}
+.item-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.expired-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #FEF3C7;
+  color: #92400E;
+}
+.comment-count {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+}
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--clr-text-secondary);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; }
+
+/* ===== POST FORM ===== */
+.post-form-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid var(--clr-border);
+}
+.mode-toggle button {
+  flex: 1;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  background: var(--clr-surface);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.mode-toggle button.active-lost {
+  background: var(--clr-lost);
+  color: white;
+}
+.mode-toggle button.active-found {
+  background: var(--clr-found);
+  color: white;
+}
+.form-card {
+  background: var(--clr-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--clr-border);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.form-card.lost-mode { border-top: 3px solid var(--clr-lost); }
+.form-card.found-mode { border-top: 3px solid var(--clr-found); }
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  color: var(--clr-text);
+  transition: var(--transition);
+  background: var(--clr-surface);
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px var(--clr-primary-light);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--clr-primary);
+  color: white;
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+}
+.btn-primary:hover { background: #167A6C; }
+.btn-lost { background: var(--clr-lost); color: white; }
+.btn-lost:hover { background: #D04A2F; }
+.btn-found { background: var(--clr-found); color: white; }
+.btn-found:hover { background: #2568A8; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-secondary);
+}
+.btn-outline:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-danger { background: var(--clr-danger); color: white; }
+.btn-danger:hover { background: #C0354A; }
+.btn-warn { background: var(--clr-confirm); color: white; }
+.btn-warn:hover { background: #D09B15; }
+
+/* ===== MANAGE PAGE ===== */
+.manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.manage-item {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.manage-item.resolved { background: var(--clr-done-bg); opacity: 0.75; }
+.manage-item-info { flex: 1; }
+.manage-item-info h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.manage-item-info p {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+}
+.manage-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ===== DETAIL MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--clr-surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 580px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 0;
+}
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--clr-text); }
+.modal-body { padding: 16px 24px 24px; }
+.detail-badges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.detail-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.detail-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--clr-border);
+}
+.detail-info dt {
+  color: var(--clr-text-secondary);
+  font-weight: 500;
+}
+.detail-info dd { color: var(--clr-text); }
+
+/* Safety Banner */
+.safety-banner {
+  background: #FFF8E1;
+  border: 1px solid #F59E0B;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #92400E;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+.safety-banner .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* Comment Section */
+.comments-section h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+.comment-item {
+  background: var(--clr-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.comment-item .author {
+  font-weight: 600;
+  margin-bottom: 3px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.comment-item .author .tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.tag-poster { background: var(--clr-primary-light); color: var(--clr-primary); }
+.tag-replier { background: #EDE9FE; color: #7C3AED; }
+.comment-item .time {
+  font-size: 11px;
+  color: var(--clr-text-secondary);
+  margin-top: 4px;
+}
+.comment-input-row {
+  display: flex;
+  gap: 8px;
+}
+.comment-input-row input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: inherit;
+}
+.comment-input-row input:focus {
+  outline: none;
+  border-color: var(--clr-primary);
+}
+.no-comments {
+  color: var(--clr-text-secondary);
+  font-size: 13px;
+  padding: 16px 0;
+  text-align: center;
+}
+.login-to-comment {
+  text-align: center;
+  padding: 12px;
+  background: var(--clr-bg);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--clr-text-secondary);
+}
+.login-to-comment a {
+  color: var(--clr-primary);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.login-to-comment a:hover { text-decoration: underline; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--clr-text);
+  color: white;
+  padding: 10px 24px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 999;
+  transition: transform 0.3s ease;
+  box-shadow: var(--shadow-lg);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .navbar-inner { flex-wrap: wrap; height: auto; padding: 10px 16px; gap: 8px; }
+  .navbar-tabs { order: 3; width: 100%; justify-content: center; }
+  .navbar-tabs button { font-size: 13px; padding: 6px 10px; }
+  .auth-area { order: 2; }
+  .stats-row { flex-direction: column; gap: 8px; }
+  .stat-card { padding: 10px 14px; }
+  .stat-card .num { font-size: 20px; }
+  .filter-bar { gap: 6px; }
+  .filter-divider { display: none; }
+  .items-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .manage-item { flex-direction: column; align-items: flex-start; }
+  .manage-actions { width: 100%; }
+  .manage-actions .btn { flex: 1; }
+  .modal { max-height: 92vh; border-radius: var(--radius-md); }
+  .auth-modal { max-width: 95vw; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-brand">
+      <span class="icon">📋</span>
+      校園尋物啟事
+    </div>
+    <div class="navbar-tabs">
+      <button class="active" onclick="switchPage('board')">佈告欄</button>
+      <button onclick="switchPage('post')">發布啟事</button>
+      <button onclick="switchPage('manage')">我的管理</button>
+    </div>
+    <div class="auth-area" id="authArea">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <!-- PAGE: BOARD -->
+  <div id="page-board" class="page active">
+    <div class="stats-row" id="statsRow"></div>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>類型</label>
+        <button class="filter-chip active" onclick="setFilter('type','all',this)">全部</button>
+        <button class="filter-chip" onclick="setFilter('type','lost',this)">🔴 遺失</button>
+        <button class="filter-chip" onclick="setFilter('type','found',this)">🔵 拾獲</button>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group">
+        <label>分類</label>
+        <button class="filter-chip active" onclick="setFilter('category','all',this)">全部</button>
+        <button class="filter-chip" onclick="setFilter('category','證件/卡片',this)">證件/卡片</button>
+        <button class="filter-chip" onclick="setFilter('category','3C',this)">3C</button>
+        <button class="filter-chip" onclick="setFilter('category','鑰匙/配件',this)">鑰匙/配件</button>
+        <button class="filter-chip" onclick="setFilter('category','書籍/文具',this)">書籍/文具</button>
+        <button class="filter-chip" onclick="setFilter('category','其他',this)">其他</button>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group">
+        <label>狀態</label>
+        <button class="filter-chip active" onclick="setFilter('status','all',this)">全部</button>
+        <button class="filter-chip" onclick="setFilter('status','searching',this)">尋找中</button>
+        <button class="filter-chip" onclick="setFilter('status','confirming',this)">確認中</button>
+        <button class="filter-chip" onclick="setFilter('status','resolved',this)">已歸還</button>
+      </div>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+
+  <!-- PAGE: POST -->
+  <div id="page-post" class="page">
+    <div id="postContent"></div>
+  </div>
+
+  <!-- PAGE: MANAGE -->
+  <div id="page-manage" class="page">
+    <div id="manageContent"></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="auth-modal-overlay" id="authModal">
+  <div class="auth-modal">
+    <div class="auth-modal-header">
+      <h2 id="authModalTitle">登入 / 註冊</h2>
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    </div>
+    <div class="auth-modal-body">
+      <div class="auth-tabs">
+        <button class="active" onclick="switchAuthTab('login')">登入</button>
+        <button onclick="switchAuthTab('register')">註冊帳號</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <p style="font-size:13px;color:var(--clr-text-secondary);margin-bottom:12px;">選擇你的帳號登入：</p>
+        <div class="registered-users-list" id="loginUserList"></div>
+        <div style="font-size:12px;color:var(--clr-text-secondary);text-align:center;">還沒有帳號？點擊上方「註冊帳號」建立一個。</div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form" id="registerForm">
+        <div class="form-group">
+          <label>暱稱 *</label>
+          <input type="text" id="reg-nickname" placeholder="輸入你的暱稱（2-10 字）" maxlength="10"
+                 onkeydown="if(event.key==='Enter')doRegister()">
+          <div class="form-hint">此暱稱將顯示在你的發布與留言中</div>
+          <div class="form-error" id="reg-error"></div>
+        </div>
+        <div class="form-group">
+          <label>學院 / 系所（選填）</label>
+          <input type="text" id="reg-dept" placeholder="例：資管系、電機系"
+                 onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <button class="btn btn-primary" onclick="doRegister()">✅ 建立帳號</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="detail-badges" id="modalBadges"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <h2 class="detail-title" id="modalTitle"></h2>
+      <dl class="detail-info" id="modalInfo"></dl>
+
+      <div class="safety-banner">
+        <span class="icon">🛡️</span>
+        <div>
+          <strong>防詐提醒：</strong>歸還物品前，請要求對方描述一項物品的獨特特徵（例如：刮痕位置、貼紙樣式、卡片末四碼），確認身分後再交還。切勿透露個人聯絡資訊。
+        </div>
+      </div>
+
+      <div class="comments-section">
+        <h3>💬 匿名留言區</h3>
+        <div class="comment-list" id="commentList"></div>
+        <div id="commentInputArea"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== AUTH & USER DATA =====
+let users = [
+  { id: 1, nickname: '小明', dept: '資管系', joinDate: '2025-09-01' },
+  { id: 2, nickname: '小華', dept: '電機系', joinDate: '2025-09-15' },
+  { id: 3, nickname: '阿美', dept: '企管系', joinDate: '2025-10-01' }
+];
+let nextUserId = 4;
+let currentUser = null; // null = not logged in
+
+// ===== ITEM DATA =====
+let nextId = 7;
+const now = new Date();
+function daysAgo(d) {
+  const t = new Date(now);
+  t.setDate(t.getDate() - d);
+  return t.toISOString().slice(0, 10);
+}
+
+let items = [
+  {
+    id: 1, type: 'lost', name: '黑色皮夾',
+    category: '其他', location: '圖書館 2F 自習區',
+    date: daysAgo(1), time: '下午 (12-17)',
+    desc: '黑色真皮對折皮夾，內有學生證和一張高捷卡。皮夾右下角有一道約2公分的刮痕。',
+    status: 'searching', author: '小明',
+    comments: [
+      { author: '阿美', text: '我在2F影印機旁邊有看到一個深色皮夾，但不確定是不是你的，你可以去問問櫃檯。', time: '30 分鐘前' }
+    ]
+  },
+  {
+    id: 2, type: 'found', name: 'AirPods Pro 充電盒',
+    category: '3C', location: 'E 棟 301 教室',
+    date: daysAgo(0), time: '上午 (08-12)',
+    desc: '白色 AirPods Pro 充電盒（無耳機），盒蓋有貼一張小熊貼紙。已交至E棟辦公室。',
+    status: 'searching', author: '小華',
+    comments: []
+  },
+  {
+    id: 3, type: 'lost', name: '機車鑰匙（含悠遊卡）',
+    category: '鑰匙/配件', location: '學生餐廳',
+    date: daysAgo(3), time: '傍晚 (17-21)',
+    desc: 'YAMAHA 機車鑰匙一串，上面掛有悠遊卡和一個藍色小公仔吊飾。',
+    status: 'confirming', author: '阿美',
+    comments: [
+      { author: '小明', text: '我有撿到一串鑰匙，有掛吊飾。請問公仔是哪個角色？', time: '2 小時前' },
+      { author: '阿美', text: '是藍色的哆啦A夢！拜託是它 🙏', time: '1 小時前' },
+      { author: '小明', text: '是的沒錯！我放在學務處了，你可以去領。', time: '45 分鐘前' }
+    ]
+  },
+  {
+    id: 4, type: 'found', name: '學生證（王O文）',
+    category: '證件/卡片', location: '操場旁飲水機',
+    date: daysAgo(5), time: '不確定',
+    desc: '撿到一張學生證，已用膠帶遮住部分個資。目前交到體育室辦公室。',
+    status: 'resolved', author: '小明',
+    comments: [
+      { author: '小華', text: '已經領回了，非常感謝！', time: '3 天前' },
+      { author: '小明', text: '不客氣，很高興找到你 👍', time: '3 天前' }
+    ]
+  },
+  {
+    id: 5, type: 'lost', name: '微積分課本（第八版）',
+    category: '書籍/文具', location: 'C 棟 205 教室',
+    date: daysAgo(8), time: '下午 (12-17)',
+    desc: 'Stewart 微積分第八版，封面有寫名字（已用修正帶遮住），書裡面夾有筆記紙。',
+    status: 'searching', author: '小華',
+    comments: []
+  },
+  {
+    id: 6, type: 'found', name: '透明雨傘',
+    category: '其他', location: '行政大樓 1F 門口',
+    date: daysAgo(2), time: '上午 (08-12)',
+    desc: '透明長柄雨傘，把手是木頭材質，傘面有一小塊紅色標記。目前放在行政大樓警衛室。',
+    status: 'searching', author: '阿美',
+    comments: []
+  }
+];
+
+// ===== STATE =====
+let filters = { type: 'all', category: 'all', status: 'all' };
+let postMode = 'lost';
+let currentDetailId = null;
+
+// ===== UTILITY =====
+function getCurrentUser() {
+  return currentUser ? currentUser.nickname : null;
+}
+function isLoggedIn() {
+  return currentUser !== null;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function daysBetween(dateStr) {
+  const d = new Date(dateStr);
+  return Math.floor((now - d) / (1000 * 60 * 60 * 24));
+}
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function getInitial(name) {
+  return name.charAt(0);
+}
+
+// ===== AUTH RENDERING =====
+function renderAuthArea() {
+  const area = document.getElementById('authArea');
+  if (isLoggedIn()) {
+    area.innerHTML = `
+      <div class="user-badge">
+        <div class="avatar">${getInitial(currentUser.nickname)}</div>
+        ${esc(currentUser.nickname)}
+      </div>
+      <button class="btn-logout" onclick="doLogout()">登出</button>
+    `;
+  } else {
+    area.innerHTML = `
+      <button class="btn-auth" onclick="openAuthModal('login')">登入</button>
+      <button class="btn-auth primary" onclick="openAuthModal('register')">註冊</button>
+    `;
+  }
+}
+
+// ===== AUTH MODAL =====
+function openAuthModal(tab) {
+  document.getElementById('authModal').classList.add('active');
+  switchAuthTab(tab || 'login');
+  if (tab === 'register') {
+    setTimeout(() => document.getElementById('reg-nickname').focus(), 100);
+  }
+}
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('active');
+  document.getElementById('reg-nickname').value = '';
+  document.getElementById('reg-dept').value = '';
+  document.getElementById('reg-error').classList.remove('show');
+}
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tabs button').forEach((b, i) => {
+    b.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+  });
+  document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+  document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+  if (tab === 'login') renderLoginList();
+  if (tab === 'register') {
+    setTimeout(() => document.getElementById('reg-nickname').focus(), 100);
+  }
+}
+
+function renderLoginList() {
+  const list = document.getElementById('loginUserList');
+  if (users.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--clr-text-secondary);font-size:13px;">尚無註冊帳號，請先註冊。</div>';
+    return;
+  }
+  list.innerHTML = users.map(u => {
+    const postCount = items.filter(i => i.author === u.nickname).length;
+    return `
+      <div class="registered-user-item" onclick="doLogin('${esc(u.nickname)}')">
+        <div class="avatar">${getInitial(u.nickname)}</div>
+        <div class="user-info">
+          <div class="name">${esc(u.nickname)}</div>
+          <div class="posts">${u.dept ? esc(u.dept) + ' ・ ' : ''}${postCount} 則啟事</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function doLogin(nickname) {
+  const user = users.find(u => u.nickname === nickname);
+  if (!user) return;
+  currentUser = user;
+  closeAuthModal();
+  renderAuthArea();
+  renderAll();
+  showToast('👋 歡迎回來，' + nickname + '！');
+}
+
+function doLogout() {
+  currentUser = null;
+  renderAuthArea();
+  switchPage('board');
+  renderAll();
+  showToast('已登出');
+}
+
+function doRegister() {
+  const nicknameInput = document.getElementById('reg-nickname');
+  const deptInput = document.getElementById('reg-dept');
+  const errorEl = document.getElementById('reg-error');
+  const nickname = nicknameInput.value.trim();
+  const dept = deptInput.value.trim();
+
+  // Validation
+  if (!nickname) {
+    errorEl.textContent = '請輸入暱稱';
+    errorEl.classList.add('show');
+    nicknameInput.focus();
+    return;
+  }
+  if (nickname.length < 2) {
+    errorEl.textContent = '暱稱至少需要 2 個字';
+    errorEl.classList.add('show');
+    nicknameInput.focus();
+    return;
+  }
+  if (users.some(u => u.nickname === nickname)) {
+    errorEl.textContent = '此暱稱已被使用，請換一個';
+    errorEl.classList.add('show');
+    nicknameInput.focus();
+    return;
+  }
+
+  errorEl.classList.remove('show');
+
+  const newUser = {
+    id: nextUserId++,
+    nickname,
+    dept: dept || '',
+    joinDate: now.toISOString().slice(0, 10)
+  };
+  users.push(newUser);
+  currentUser = newUser;
+
+  closeAuthModal();
+  renderAuthArea();
+  renderAll();
+  showToast('🎉 註冊成功！歡迎 ' + nickname);
+}
+
+// Close auth modal on overlay click
+document.getElementById('authModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAuthModal();
+});
+
+// ===== PAGE SWITCH (with auth gating) =====
+function switchPage(page) {
+  // Auth gate for post & manage
+  if ((page === 'post' || page === 'manage') && !isLoggedIn()) {
+    openAuthModal('login');
+    showToast('請先登入或註冊');
+    return;
+  }
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.navbar-tabs button').forEach(b => b.classList.remove('active'));
+  const idx = { board: 0, post: 1, manage: 2 }[page];
+  document.querySelectorAll('.navbar-tabs button')[idx].classList.add('active');
+  if (page === 'board') renderBoard();
+  if (page === 'manage') renderManagePage();
+  if (page === 'post') renderPostPage();
+}
+
+// ===== FILTER =====
+function setFilter(key, val, btn) {
+  filters[key] = val;
+  const group = btn.parentElement;
+  group.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+}
+
+function getFilteredItems() {
+  return items.filter(it => {
+    if (filters.type !== 'all' && it.type !== filters.type) return false;
+    if (filters.category !== 'all' && it.category !== filters.category) return false;
+    if (filters.status !== 'all' && it.status !== filters.status) return false;
+    return true;
+  }).sort((a, b) => {
+    if (a.status === 'resolved' && b.status !== 'resolved') return 1;
+    if (b.status === 'resolved' && a.status !== 'resolved') return -1;
+    return new Date(b.date) - new Date(a.date);
+  });
+}
+
+// ===== RENDER: BOARD =====
+function renderBoard() {
+  const active = items.filter(i => i.status !== 'resolved');
+  const lostCount = active.filter(i => i.type === 'lost').length;
+  const foundCount = active.filter(i => i.type === 'found').length;
+  const resolvedCount = items.filter(i => i.status === 'resolved').length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card lost"><div class="num">${lostCount}</div><div class="label">件遺失物品尋找中</div></div>
+    <div class="stat-card found"><div class="num">${foundCount}</div><div class="label">件拾獲物品待認領</div></div>
+    <div class="stat-card done"><div class="num">${resolvedCount}</div><div class="label">件已成功歸還 🎉</div></div>
+  `;
+
+  const filtered = getFilteredItems();
+  const grid = document.getElementById('itemsGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>目前沒有符合條件的物品</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(it => {
+    const isResolved = it.status === 'resolved';
+    const isExpired = it.status === 'searching' && daysBetween(it.date) >= 7;
+    const typeLabel = it.type === 'lost' ? '遺失' : '拾獲';
+    const statusMap = {
+      searching: '<span class="status-badge searching">🔴 尋找中</span>',
+      confirming: '<span class="status-badge confirming">🟡 確認中</span>',
+      resolved: '<span class="status-badge resolved">✅ 已歸還</span>'
+    };
+    return `
+      <div class="item-card ${isResolved ? 'resolved' : ''}" onclick="openDetail(${it.id})">
+        <div class="item-card-header">
+          <span class="item-type-badge ${it.type}">${it.type === 'lost' ? '🔴' : '🔵'} ${typeLabel}</span>
+          ${statusMap[it.status]}
+        </div>
+        <div class="item-card-title">${esc(it.name)}</div>
+        <div class="item-card-meta">
+          <span>📍 ${esc(it.location)}</span>
+          <span>📅 ${it.date}（${esc(it.time)}）</span>
+          <span>👤 發布者：${esc(it.author)}</span>
+        </div>
+        ${isExpired ? '<div class="expired-tag">⚠️ 已超過 7 天未結案</div>' : ''}
+        ${it.comments.length > 0 ? '<div class="comment-count">💬 ' + it.comments.length + '</div>' : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== RENDER: POST PAGE =====
+function renderPostPage() {
+  const container = document.getElementById('postContent');
+  container.innerHTML = `
+    <div class="post-form-container">
+      <div class="mode-toggle">
+        <button id="modeBtn-lost" class="${postMode === 'lost' ? 'active-lost' : ''}" onclick="setPostMode('lost')">🔴 我丟了東西</button>
+        <button id="modeBtn-found" class="${postMode === 'found' ? 'active-found' : ''}" onclick="setPostMode('found')">🔵 我撿到東西</button>
+      </div>
+      <div class="form-card ${postMode === 'lost' ? 'lost-mode' : 'found-mode'}" id="formCard">
+        <div class="form-group">
+          <label>物品名稱 *</label>
+          <input type="text" id="f-name" placeholder="例：黑色皮夾、AirPods Pro">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>物品分類 *</label>
+            <select id="f-category">
+              <option value="">請選擇</option>
+              <option>證件/卡片</option>
+              <option>3C</option>
+              <option>鑰匙/配件</option>
+              <option>書籍/文具</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="f-location-label">${postMode === 'lost' ? '遺失地點' : '拾獲地點'} *</label>
+            <input type="text" id="f-location" placeholder="例：圖書館 2F">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>日期 *</label>
+            <input type="date" id="f-date" value="${now.toISOString().slice(0, 10)}">
+          </div>
+          <div class="form-group">
+            <label>時間段</label>
+            <select id="f-time">
+              <option value="不確定">不確定</option>
+              <option value="上午 (08-12)">上午 (08-12)</option>
+              <option value="下午 (12-17)">下午 (12-17)</option>
+              <option value="傍晚 (17-21)">傍晚 (17-21)</option>
+              <option value="夜間 (21-08)">夜間 (21-08)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>詳細描述</label>
+          <textarea id="f-desc" placeholder="描述外觀特徵、品牌、顏色等細節，有助於辨識..."></textarea>
+        </div>
+        <button class="btn ${postMode === 'lost' ? 'btn-lost' : 'btn-found'}" id="submitBtn" onclick="submitPost()"
+                style="width:100%;padding:12px;font-size:15px;">
+          📤 發布${postMode === 'lost' ? '尋物' : '拾獲'}啟事
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function setPostMode(mode) {
+  postMode = mode;
+  renderPostPage();
+}
+
+function submitPost() {
+  if (!isLoggedIn()) { openAuthModal('login'); return; }
+  const name = document.getElementById('f-name').value.trim();
+  const category = document.getElementById('f-category').value;
+  const location = document.getElementById('f-location').value.trim();
+  const date = document.getElementById('f-date').value;
+  const time = document.getElementById('f-time').value;
+  const desc = document.getElementById('f-desc').value.trim();
+
+  if (!name || !category || !location || !date) {
+    showToast('⚠️ 請填寫所有必填欄位');
+    return;
+  }
+
+  items.unshift({
+    id: nextId++,
+    type: postMode,
+    name, category, location, date, time,
+    desc: desc || '（未填寫描述）',
+    status: 'searching',
+    author: getCurrentUser(),
+    comments: []
+  });
+
+  showToast('✅ 啟事已成功發布！');
+  postMode = 'lost';
+  switchPage('board');
+}
+
+// ===== RENDER: MANAGE PAGE =====
+function renderManagePage() {
+  const container = document.getElementById('manageContent');
+  if (!isLoggedIn()) {
+    container.innerHTML = '';
+    return;
+  }
+  const user = getCurrentUser();
+  const myItems = items.filter(i => i.author === user);
+
+  let listHtml;
+  if (myItems.length === 0) {
+    listHtml = '<div class="empty-state"><div class="icon">📭</div><p>你還沒有發布任何啟事</p></div>';
+  } else {
+    listHtml = myItems.map(it => {
+      const typeLabel = it.type === 'lost' ? '🔴 遺失' : '🔵 拾獲';
+      const isResolved = it.status === 'resolved';
+      let actionBtns = '';
+      if (it.status === 'searching') {
+        actionBtns = '<button class="btn btn-sm btn-warn" onclick="changeStatus(' + it.id + ',\'confirming\')">→ 確認中</button>';
+      } else if (it.status === 'confirming') {
+        actionBtns = '<button class="btn btn-sm btn-primary" onclick="changeStatus(' + it.id + ',\'resolved\')" style="width:auto">→ 已歸還</button>';
+      }
+      return `
+        <div class="manage-item ${isResolved ? 'resolved' : ''}">
+          <div class="manage-item-info">
+            <h4>${typeLabel} ${esc(it.name)}</h4>
+            <p>📍 ${esc(it.location)} ・ 📅 ${it.date} ・ 狀態：${statusText(it.status)}
+              ${it.comments.length > 0 ? ' ・ 💬 ' + it.comments.length + ' 則留言' : ''}</p>
+          </div>
+          <div class="manage-actions">
+            ${actionBtns}
+            <button class="btn btn-sm btn-outline" onclick="openDetail(${it.id})">查看</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem(${it.id})">刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  container.innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;">📂 我發布的啟事</h2>
+    <div class="manage-list">${listHtml}</div>
+  `;
+}
+
+function statusText(s) {
+  return { searching: '🔴 尋找中', confirming: '🟡 確認中', resolved: '✅ 已歸還' }[s];
+}
+
+function changeStatus(id, newStatus) {
+  const it = items.find(i => i.id === id);
+  if (it) {
+    it.status = newStatus;
+    showToast('狀態已更新為：' + statusText(newStatus));
+    renderManagePage();
+    renderBoard();
+  }
+}
+
+function deleteItem(id) {
+  if (!confirm('確定要刪除這筆啟事嗎？此操作無法復原。')) return;
+  items = items.filter(i => i.id !== id);
+  showToast('啟事已刪除');
+  renderManagePage();
+  renderBoard();
+}
+
+// ===== DETAIL MODAL =====
+function openDetail(id) {
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  currentDetailId = id;
+
+  const typeLabel = it.type === 'lost' ? '遺失' : '拾獲';
+  document.getElementById('modalBadges').innerHTML = `
+    <span class="item-type-badge ${it.type}">${it.type === 'lost' ? '🔴' : '🔵'} ${typeLabel}</span>
+    ${{ searching: '<span class="status-badge searching">🔴 尋找中</span>',
+        confirming: '<span class="status-badge confirming">🟡 確認中</span>',
+        resolved: '<span class="status-badge resolved">✅ 已歸還</span>' }[it.status]}
+  `;
+  document.getElementById('modalTitle').textContent = it.name;
+  document.getElementById('modalInfo').innerHTML = `
+    <dt>📍 ${it.type === 'lost' ? '遺失' : '拾獲'}地點</dt><dd>${esc(it.location)}</dd>
+    <dt>📅 日期</dt><dd>${it.date}</dd>
+    <dt>🕐 時間段</dt><dd>${esc(it.time)}</dd>
+    <dt>📝 描述</dt><dd>${esc(it.desc)}</dd>
+    <dt>👤 發布者</dt><dd>${esc(it.author)}</dd>
+  `;
+
+  renderComments(it);
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function renderComments(it) {
+  const list = document.getElementById('commentList');
+  const inputArea = document.getElementById('commentInputArea');
+
+  if (it.comments.length === 0) {
+    list.innerHTML = '<div class="no-comments">尚未有留言，留下第一則訊息吧！</div>';
+  } else {
+    list.innerHTML = it.comments.map(c => {
+      const isPostAuthor = c.author === it.author;
+      return `
+        <div class="comment-item">
+          <div class="author">
+            匿名${isPostAuthor ? '（發文者）' : '（回覆者）'}
+            <span class="tag ${isPostAuthor ? 'tag-poster' : 'tag-replier'}">${isPostAuthor ? '發文者' : '回覆者'}</span>
+          </div>
+          <div>${esc(c.text)}</div>
+          <div class="time">${esc(c.time)}</div>
+        </div>
+      `;
+    }).join('');
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // Comment input: show only if logged in
+  if (isLoggedIn()) {
+    inputArea.innerHTML = `
+      <div class="comment-input-row">
+        <input type="text" id="commentInput" placeholder="留言給對方（僅雙方可見）..." onkeydown="if(event.key==='Enter')addComment()">
+        <button class="btn btn-primary" style="width:auto;padding:9px 16px;" onclick="addComment()">送出</button>
+      </div>
+    `;
+  } else {
+    inputArea.innerHTML = `
+      <div class="login-to-comment">
+        💬 <a onclick="closeModal();openAuthModal('login')">登入</a> 或 <a onclick="closeModal();openAuthModal('register')">註冊</a> 後即可留言
+      </div>
+    `;
+  }
+}
+
+function addComment() {
+  if (!isLoggedIn()) { openAuthModal('login'); return; }
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const it = items.find(i => i.id === currentDetailId);
+  if (!it) return;
+
+  it.comments.push({
+    author: getCurrentUser(),
+    text,
+    time: '剛剛'
+  });
+
+  input.value = '';
+  renderComments(it);
+  renderBoard();
+  showToast('💬 留言已送出');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('active');
+  currentDetailId = null;
+}
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ===== RENDER ALL =====
+function renderAll() {
+  renderBoard();
+  const activePage = document.querySelector('.page.active');
+  if (activePage && activePage.id === 'page-manage') renderManagePage();
+  if (activePage && activePage.id === 'page-post') renderPostPage();
+}
+
+// ===== INIT =====
+renderAuthArea();
+renderBoard();
+</script>
+</body>
+</html>
